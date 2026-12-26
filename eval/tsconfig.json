@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node",
+      "chrome",
+      "@cloudflare/workers-types"
+    ]
+  },
+  "include": [
+    "run-eval.ts",
+    "sample-fixtures/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "framenote-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "DEFAULT_STT_PROVIDER": "cloudflare-whisper",
+    "VISION_MODEL": "@cf/google/gemma-4-26b-a4b-it"
+  }
+  // Optional STT secret for Hinglish/Hindi via Sarvam AI (do NOT hardcode keys here):
+  // Run: npx wrangler secret put SARVAM_API_KEY
+}

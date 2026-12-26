@@ -1,0 +1,11 @@
+node_modules
+.output
+.wxt
+dist
+.wrangler
+apps/extension/public/tesseract
+eval/scorecard.json
+*.log
+.DS_Store
+.env
+.dev.vars
