@@ -9,3 +9,4 @@ eval/scorecard.json
 .DS_Store
 .env
 .dev.vars
+release/

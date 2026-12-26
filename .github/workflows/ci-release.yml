@@ -1,0 +1,75 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main, Sudaksh1]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy Tesseract WASM assets
+        run: npm run copy:tesseract
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run 30-frame evaluation harness
+        run: npm run eval
+
+      - name: Build extension and worker
+        env:
+          VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
+        run: npm run build
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build & package Chrome extension release zip
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+          VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
+        run: npm run release:extension
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/*.zip
+            release/*.sha256

@@ -2,16 +2,103 @@
 @import "katex/dist/katex.min.css";
 @import "prismjs/themes/prism-tomorrow.css";
 
-:root {
+/* Paper & ink light palette (default) */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --fn-bg: #fafafa;
+  --fn-surface: #ffffff;
+  --fn-surface-subtle: #f4f4f5;
+  --fn-surface-hover: #e4e4e7;
+  --fn-border: #e4e4e7;
+  --fn-border-strong: #d4d4d8;
+  --fn-text: #18181b;
+  --fn-text-secondary: #52525b;
+  --fn-text-muted: #71717a;
+  --fn-primary: #18181b;
+  --fn-primary-fg: #ffffff;
+  --fn-primary-hover: #27272a;
+  --fn-code-bg: #f4f4f5;
+  --fn-code-header: #ededf0;
+  --fn-code-text: #18181b;
+  --fn-math-bg: #f4f4f5;
+  --fn-danger-bg: #fef2f2;
+  --fn-danger-border: #fecaca;
+  --fn-danger-text: #b91c1c;
+  --fn-warn-bg: #fffbeb;
+  --fn-warn-border: #fde68a;
+  --fn-warn-text: #92400e;
+  --fn-ok-bg: #f0fdf4;
+  --fn-ok-border: #bbf7d0;
+  --fn-ok-text: #166534;
+  --fn-scrollbar: rgba(24, 24, 27, 0.16);
+  --fn-scrollbar-hover: rgba(24, 24, 27, 0.3);
+}
+
+/* Pre-mount dark fallback so Chrome dark users never see a white flash */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fn-bg: #0f0f11;
+    --fn-surface: #17171a;
+    --fn-surface-subtle: #1f1f23;
+    --fn-surface-hover: #27272c;
+    --fn-border: #27272a;
+    --fn-border-strong: #3f3f46;
+    --fn-text: #f4f4f5;
+    --fn-text-secondary: #a1a1aa;
+    --fn-text-muted: #71717a;
+    --fn-primary: #f4f4f5;
+    --fn-primary-fg: #09090b;
+    --fn-primary-hover: #e4e4e7;
+    --fn-code-bg: #121215;
+    --fn-code-header: #1a1a1f;
+    --fn-code-text: #e4e4e7;
+    --fn-math-bg: #1b1b20;
+    --fn-danger-bg: rgba(127, 29, 29, 0.28);
+    --fn-danger-border: rgba(239, 68, 68, 0.35);
+    --fn-danger-text: #fca5a5;
+    --fn-warn-bg: rgba(120, 53, 15, 0.28);
+    --fn-warn-border: rgba(245, 158, 11, 0.35);
+    --fn-warn-text: #fcd34d;
+    --fn-ok-bg: rgba(20, 83, 45, 0.28);
+    --fn-ok-border: rgba(34, 197, 94, 0.35);
+    --fn-ok-text: #86efac;
+    --fn-scrollbar: rgba(161, 161, 170, 0.22);
+    --fn-scrollbar-hover: rgba(161, 161, 170, 0.38);
+  }
+}
+
+/* Explicit neutral graphite dark palette */
+[data-theme="dark"] {
   color-scheme: dark;
-  --fn-bg: #0b0f17;
-  --fn-surface: #111827;
-  --fn-surface-elevated: #172033;
-  --fn-border: rgba(148, 163, 184, 0.16);
-  --fn-text: #f1f5f9;
-  --fn-text-muted: #94a3b8;
-  --fn-accent: #38bdf8;
-  --fn-violet: #a78bfa;
+  --fn-bg: #0f0f11;
+  --fn-surface: #17171a;
+  --fn-surface-subtle: #1f1f23;
+  --fn-surface-hover: #27272c;
+  --fn-border: #27272a;
+  --fn-border-strong: #3f3f46;
+  --fn-text: #f4f4f5;
+  --fn-text-secondary: #a1a1aa;
+  --fn-text-muted: #71717a;
+  --fn-primary: #f4f4f5;
+  --fn-primary-fg: #09090b;
+  --fn-primary-hover: #e4e4e7;
+  --fn-code-bg: #121215;
+  --fn-code-header: #1a1a1f;
+  --fn-code-text: #e4e4e7;
+  --fn-math-bg: #1b1b20;
+  --fn-danger-bg: rgba(127, 29, 29, 0.28);
+  --fn-danger-border: rgba(239, 68, 68, 0.35);
+  --fn-danger-text: #fca5a5;
+  --fn-warn-bg: rgba(120, 53, 15, 0.28);
+  --fn-warn-border: rgba(245, 158, 11, 0.35);
+  --fn-warn-text: #fcd34d;
+  --fn-ok-bg: rgba(20, 83, 45, 0.28);
+  --fn-ok-border: rgba(34, 197, 94, 0.35);
+  --fn-ok-text: #86efac;
+  --fn-scrollbar: rgba(161, 161, 170, 0.22);
+  --fn-scrollbar-hover: rgba(161, 161, 170, 0.38);
 }
 
 html,
@@ -40,12 +127,60 @@ body,
 .fn-code-block code {
   background: transparent !important;
   text-shadow: none !important;
+  color: var(--fn-code-text) !important;
   font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 
-/* Make KaTeX formulas fit comfortably inside narrow side panel */
+/* Crisp light-mode syntax highlighting tokens */
+[data-theme="light"] .fn-code-block .token.comment,
+[data-theme="light"] .fn-code-block .token.prolog,
+[data-theme="light"] .fn-code-block .token.doctype,
+[data-theme="light"] .fn-code-block .token.cdata {
+  color: #6b7280;
+}
+
+[data-theme="light"] .fn-code-block .token.keyword,
+[data-theme="light"] .fn-code-block .token.atrule,
+[data-theme="light"] .fn-code-block .token.attr-value,
+[data-theme="light"] .fn-code-block .token.important {
+  color: #7c3aed;
+}
+
+[data-theme="light"] .fn-code-block .token.string,
+[data-theme="light"] .fn-code-block .token.char,
+[data-theme="light"] .fn-code-block .token.inserted {
+  color: #15803d;
+}
+
+[data-theme="light"] .fn-code-block .token.function,
+[data-theme="light"] .fn-code-block .token.class-name {
+  color: #1d4ed8;
+}
+
+[data-theme="light"] .fn-code-block .token.number,
+[data-theme="light"] .fn-code-block .token.boolean,
+[data-theme="light"] .fn-code-block .token.constant,
+[data-theme="light"] .fn-code-block .token.symbol {
+  color: #b45309;
+}
+
+[data-theme="light"] .fn-code-block .token.operator,
+[data-theme="light"] .fn-code-block .token.entity,
+[data-theme="light"] .fn-code-block .token.url {
+  color: #3f3f46;
+}
+
+[data-theme="light"] .fn-code-block .token.punctuation {
+  color: #52525b;
+}
+
+[data-theme="light"] .fn-code-block .token.deleted {
+  color: #b91c1c;
+}
+
+/* Make KaTeX formulas crisp and scrollable inside narrow side panel */
 .fn-math-display .katex-display {
   margin: 0.25rem 0;
   overflow-x: auto;
@@ -54,7 +189,7 @@ body,
 
 .fn-markdown .katex {
   font-size: 0.96em;
-  color: #f8fafc;
+  color: var(--fn-text);
 }
 
 /* Thin, subtle scrollbars */
@@ -68,12 +203,12 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: var(--fn-scrollbar);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.42);
+  background: var(--fn-scrollbar-hover);
 }
 
 /* Hide scrollbars on horizontal filter chip strip */

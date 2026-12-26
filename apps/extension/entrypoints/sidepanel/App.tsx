@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   Camera,
   Film,
   Loader2,
   Play,
   Search,
-  Sparkles,
   Square,
   Tv,
 } from 'lucide-react';
@@ -37,6 +37,7 @@ import type {
   FrameNoteSettings,
   StudyCard as StudyCardType,
   StudySession,
+  ThemePreference,
 } from '../../lib/types';
 import { DEFAULT_SETTINGS } from '../../lib/types';
 import {
@@ -134,6 +135,38 @@ export const App: React.FC = () => {
       setDismissedStopReason(null);
     }
   }, [captureStatus.capturing]);
+
+  // Apply user theme preference (auto-follows Chrome/OS prefers-color-scheme when 'system').
+  useEffect(() => {
+    const pref: ThemePreference = settings.theme ?? 'system';
+    const root = document.documentElement;
+    const apply = (resolved: 'light' | 'dark') => {
+      root.dataset.theme = resolved;
+      root.style.colorScheme = resolved;
+    };
+
+    if (pref === 'light' || pref === 'dark') {
+      apply(pref);
+      return;
+    }
+
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      apply('light');
+      return;
+    }
+
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    apply(mq.matches ? 'dark' : 'light');
+
+    const handleChange = (ev: MediaQueryListEvent) => {
+      apply(ev.matches ? 'dark' : 'light');
+    };
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    return undefined;
+  }, [settings.theme]);
 
   const mp4Ref = useRef<LocalMp4UploaderHandle | null>(null);
   const settingsRef = useRef<FrameNoteSettings>(settings);
@@ -579,6 +612,13 @@ export const App: React.FC = () => {
     void saveSettings(next);
   };
 
+  const handleCycleTheme = () => {
+    const current: ThemePreference = settings.theme ?? 'system';
+    const nextTheme: ThemePreference =
+      current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system';
+    handleSettingsChange({ ...settings, theme: nextTheme });
+  };
+
   const handleLoadDemoSession = async () => {
     const demo = createDemoSession();
     const nextSettings: FrameNoteSettings = { ...settings, demoMode: true };
@@ -775,11 +815,12 @@ export const App: React.FC = () => {
   const diffBarPct = Math.min(100, Math.round(captureStatus.lastDiffScore * 100 * 3));
 
   return (
-    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-[#0b0f17] text-slate-100">
+    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-[var(--fn-bg)] text-[var(--fn-text)]">
       <HeaderBar
         sessions={sessions}
         activeSessionId={activeSessionId}
         activeMode={activeBadgeMode}
+        themePreference={settings.theme ?? 'system'}
         hasCards={(activeSession?.cards.length ?? 0) > 0}
         onSelectSession={(id) => {
           setActiveSessionId(id);
@@ -788,6 +829,7 @@ export const App: React.FC = () => {
           else if (found?.source === 'youtube-tab') setMode('youtube-tab');
         }}
         onNewSession={handleNewSession}
+        onCycleTheme={handleCycleTheme}
         onExportMarkdown={handleExportMarkdown}
         onExportAnki={handleExportAnki}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -795,26 +837,26 @@ export const App: React.FC = () => {
 
       <main className="flex-1 space-y-2.5 p-2.5 pb-6">
         {/* Source mode toggle */}
-        <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-900/80 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] p-1">
           <button
             type="button"
             onClick={() => setMode('youtube-tab')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
               mode === 'youtube-tab'
-                ? 'bg-slate-800 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border border-[var(--fn-border)] bg-[var(--fn-surface)] text-[var(--fn-text)] shadow-xs'
+                : 'border border-transparent text-[var(--fn-text-secondary)] hover:text-[var(--fn-text)]'
             }`}
           >
             <Tv className="h-3.5 w-3.5" />
-            <span>YouTube Tab</span>
+            <span>YouTube</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('local-mp4')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
               mode === 'local-mp4'
-                ? 'bg-slate-800 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border border-[var(--fn-border)] bg-[var(--fn-surface)] text-[var(--fn-text)] shadow-xs'
+                : 'border border-transparent text-[var(--fn-text-secondary)] hover:text-[var(--fn-text)]'
             }`}
           >
             <Film className="h-3.5 w-3.5" />
@@ -824,14 +866,14 @@ export const App: React.FC = () => {
 
         {/* Capture controls panel */}
         {mode === 'youtube-tab' ? (
-          <section className="space-y-2 rounded-xl border border-slate-800 bg-[#111827] p-2.5">
+          <section className="space-y-2 rounded-lg border border-[var(--fn-border)] bg-[var(--fn-surface)] p-2.5">
             <div className="flex items-center gap-1.5">
               {captureStatus.capturing ? (
                 <button
                   type="button"
                   onClick={handleStopCapture}
                   disabled={captureBusy}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-[11.5px] font-semibold text-rose-200 transition hover:bg-rose-500/25 cursor-pointer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-[var(--fn-danger-border)] bg-[var(--fn-danger-bg)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--fn-danger-text)] transition hover:opacity-90 cursor-pointer"
                 >
                   <Square className="h-3 w-3 fill-current" />
                   <span>Stop Capture</span>
@@ -841,10 +883,10 @@ export const App: React.FC = () => {
                   type="button"
                   onClick={handleStartCapture}
                   disabled={captureBusy}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-sky-500 to-indigo-500 px-2.5 py-1.5 text-[11.5px] font-semibold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[var(--fn-primary)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--fn-primary-fg)] transition hover:bg-[var(--fn-primary-hover)] disabled:opacity-60 cursor-pointer"
                 >
                   <Play className="h-3 w-3 fill-current" />
-                  <span>Start Auto-Capture</span>
+                  <span>Start Capture</span>
                 </button>
               )}
 
@@ -852,54 +894,54 @@ export const App: React.FC = () => {
                 type="button"
                 onClick={handleSnapFrame}
                 disabled={captureBusy || ocrRunning}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--fn-text)] transition hover:bg-[var(--fn-surface-subtle)] disabled:opacity-50 cursor-pointer"
               >
                 {ocrRunning ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Camera className="h-3.5 w-3.5 text-sky-400" />
+                  <Camera className="h-3.5 w-3.5 text-[var(--fn-text-secondary)]" />
                 )}
-                <span>Snap Frame</span>
+                <span>Snap</span>
               </button>
             </div>
 
             {/* Status & live diff meter */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[10.5px]">
-                <span className="text-slate-400">
-                  Diff:{' '}
-                  <span className="font-mono text-slate-200">
+                <span className="text-[var(--fn-text-muted)]">
+                  Diff{' '}
+                  <span className="font-mono text-[var(--fn-text)]">
                     {(captureStatus.lastDiffScore * 100).toFixed(1)}%
                   </span>
                   {ocrRunning && (
-                    <span className="ml-2 text-sky-300">Running OCR…</span>
+                    <span className="ml-2 text-[var(--fn-text-secondary)]">Processing…</span>
                   )}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0 text-[10px] font-medium capitalize ${
+                  className={`inline-flex items-center gap-1 rounded border px-1.5 py-0 text-[10px] font-medium capitalize ${
                     captureStatus.state === 'capturing'
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                      ? 'border-[var(--fn-ok-border)] bg-[var(--fn-ok-bg)] text-[var(--fn-ok-text)]'
                       : captureStatus.state === 'settling'
-                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                        ? 'border-[var(--fn-warn-border)] bg-[var(--fn-warn-bg)] text-[var(--fn-warn-text)]'
                         : captureStatus.state === 'watching'
-                          ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-                          : 'border-slate-700 bg-slate-800/80 text-slate-400'
+                          ? 'border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] text-[var(--fn-text)]'
+                          : 'border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] text-[var(--fn-text-muted)]'
                   }`}
                 >
                   {captureStatus.capturing && (
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
                   )}
                   {captureStatus.state}
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--fn-surface-subtle)]">
                 <div
                   className={`h-full rounded-full transition-all duration-200 ${
                     captureStatus.state === 'settling'
-                      ? 'bg-amber-400'
+                      ? 'bg-amber-500'
                       : captureStatus.capturing
-                        ? 'bg-sky-400'
-                        : 'bg-slate-600'
+                        ? 'bg-[var(--fn-primary)]'
+                        : 'bg-[var(--fn-border-strong)]'
                   }`}
                   style={{ width: `${diffBarPct}%` }}
                 />
@@ -907,7 +949,7 @@ export const App: React.FC = () => {
             </div>
 
             {captureError && (
-              <p className="break-words rounded-md border border-rose-500/30 bg-rose-950/35 px-2 py-1 text-[10.5px] text-rose-200">
+              <p className="break-words rounded-md border border-[var(--fn-danger-border)] bg-[var(--fn-danger-bg)] px-2 py-1 text-[10.5px] text-[var(--fn-danger-text)]">
                 {captureError}
               </p>
             )}
@@ -915,12 +957,12 @@ export const App: React.FC = () => {
             {!captureStatus.capturing &&
               captureStatus.stopReason &&
               captureStatus.stopReason !== dismissedStopReason && (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/35 bg-amber-950/35 px-2 py-1 text-[10.5px] text-amber-200">
+                <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--fn-warn-border)] bg-[var(--fn-warn-bg)] px-2 py-1 text-[10.5px] text-[var(--fn-warn-text)]">
                   <span className="min-w-0 break-words">{captureStatus.stopReason}</span>
                   <button
                     type="button"
                     onClick={() => setDismissedStopReason(captureStatus.stopReason ?? null)}
-                    className="shrink-0 text-amber-300/80 hover:text-amber-100 cursor-pointer"
+                    className="shrink-0 opacity-75 hover:opacity-100 cursor-pointer"
                     aria-label="Dismiss status message"
                   >
                     ×
@@ -956,18 +998,18 @@ export const App: React.FC = () => {
         {(activeSession?.cards.length ?? 0) > 0 && (
           <div className="space-y-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fn-text-muted)]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search code, formulas, Hinglish notes…"
-                className="w-full rounded-lg border border-slate-800 bg-slate-900/90 py-1.5 pr-3 pl-8 text-[12px] text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500/60"
+                placeholder="Search notes, code, formulas…"
+                className="w-full rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface)] py-1.5 pr-3 pl-8 text-[12px] text-[var(--fn-text)] placeholder-[var(--fn-text-muted)] outline-none focus:border-[var(--fn-border-strong)]"
               />
             </div>
 
             <div className="flex items-center justify-between gap-1.5">
-              <div className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5">
+              <div className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto pb-0.5">
                 {FILTER_CHIPS.map((chip) => {
                   const active = filterChip === chip.id;
                   const badge =
@@ -977,17 +1019,17 @@ export const App: React.FC = () => {
                       key={chip.id}
                       type="button"
                       onClick={() => setFilterChip(chip.id)}
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
                         active
                           ? chip.id === 'review'
-                            ? 'border-amber-500/50 bg-amber-500/20 text-amber-200'
-                            : 'border-sky-500/50 bg-sky-500/20 text-sky-200'
-                          : 'border-slate-800 bg-slate-900/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                            ? 'border-[var(--fn-warn-border)] bg-[var(--fn-warn-bg)] text-[var(--fn-warn-text)]'
+                            : 'border-[var(--fn-primary)] bg-[var(--fn-primary)] text-[var(--fn-primary-fg)]'
+                          : 'border-[var(--fn-border)] bg-[var(--fn-surface)] text-[var(--fn-text-secondary)] hover:bg-[var(--fn-surface-subtle)] hover:text-[var(--fn-text)]'
                       }`}
                     >
                       <span>{chip.label}</span>
                       {badge !== null && (
-                        <span className="rounded-full bg-amber-500/30 px-1.5 text-[10px] font-semibold text-amber-200">
+                        <span className="rounded px-1 text-[10px] font-semibold opacity-90">
                           {badge}
                         </span>
                       )}
@@ -1001,7 +1043,7 @@ export const App: React.FC = () => {
                   setSortOrder((prev) => (prev === 'newest' ? 'timeline' : 'newest'))
                 }
                 title="Toggle card sort order"
-                className="shrink-0 rounded-md border border-slate-800 bg-slate-900/90 px-2 py-1 text-[10px] font-medium text-slate-300 transition hover:border-slate-700 hover:text-white cursor-pointer"
+                className="shrink-0 rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface)] px-2 py-1 text-[10px] font-medium text-[var(--fn-text-secondary)] transition hover:bg-[var(--fn-surface-subtle)] hover:text-[var(--fn-text)] cursor-pointer"
               >
                 {sortOrder === 'newest' ? 'Newest' : 'Timeline'}
               </button>
@@ -1011,37 +1053,37 @@ export const App: React.FC = () => {
 
         {/* Cards feed or Empty state */}
         {!hydrated ? (
-          <div className="flex items-center justify-center py-14 text-slate-500">
+          <div className="flex items-center justify-center py-14 text-[var(--fn-text-muted)]">
             <Loader2 className="h-5 w-5 animate-spin" />
           </div>
         ) : !activeSession || activeSession.cards.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 px-4 py-8 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-violet-500/20 text-violet-300 ring-1 ring-violet-500/30">
-              <Sparkles className="h-5 w-5" />
+          <div className="rounded-lg border border-dashed border-[var(--fn-border-strong)] bg-[var(--fn-surface)] px-4 py-8 text-center">
+            <div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] text-[var(--fn-text-secondary)]">
+              <BookOpen className="h-4 w-4" />
             </div>
-            <h2 className="text-[14px] font-semibold text-white">
-              Ready to capture lecture notes
+            <h2 className="text-[13.5px] font-semibold text-[var(--fn-text)]">
+              No notes yet
             </h2>
-            <p className="mx-auto mt-1 max-w-[280px] text-[12px] leading-relaxed text-slate-400">
-              Start auto-capture on a YouTube coding/math lecture, load an offline MP4, or explore a pre-built demo lecture.
+            <p className="mx-auto mt-1 max-w-[260px] text-[11.5px] leading-relaxed text-[var(--fn-text-muted)]">
+              Start capture on a YouTube lecture, load a local MP4, or open the sample lecture.
             </p>
             <div className="mt-4 flex flex-col items-center gap-2">
               <button
                 type="button"
                 onClick={handleLoadDemoSession}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-500 to-sky-500 px-4 py-2 text-[12px] font-semibold text-white shadow-md shadow-violet-950/50 transition hover:brightness-110 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fn-primary)] px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--fn-primary-fg)] transition hover:bg-[var(--fn-primary-hover)] cursor-pointer"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Try Demo Lecture</span>
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Load Demo Lecture</span>
               </button>
             </div>
           </div>
         ) : filteredCards.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-6 text-center text-[12px] text-slate-400">
-            No cards match your current filter.
+          <div className="rounded-lg border border-[var(--fn-border)] bg-[var(--fn-surface)] px-4 py-6 text-center text-[12px] text-[var(--fn-text-muted)]">
+            No cards match your filter.
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filteredCards.map((card) => (
               <StudyCard
                 key={card.id}

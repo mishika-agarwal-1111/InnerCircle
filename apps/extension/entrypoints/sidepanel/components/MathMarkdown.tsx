@@ -50,7 +50,7 @@ function renderInlineSafe(raw: string): string {
   // 1. Inline code spans first so `$` or `*` inside backticks are untouched
   let working = raw.replace(/`([^`\n]+)`/g, (_match, code: string) => {
     return stash(
-      `<code class="rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-sky-200">${escapeHtml(code)}</code>`,
+      `<code class="rounded border border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] px-1 py-0.5 font-mono text-[11px] text-[var(--fn-text)]">${escapeHtml(code)}</code>`,
     );
   });
 
@@ -75,8 +75,8 @@ function renderInlineSafe(raw: string): string {
   working = escapeHtml(working);
 
   // 5. Bold (**text**) and italic (*text*)
-  working = working.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-100">$1</strong>');
-  working = working.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em class="italic text-slate-200">$1</em>');
+  working = working.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[var(--fn-text)]">$1</strong>');
+  working = working.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em class="italic text-[var(--fn-text-secondary)]">$1</em>');
 
   // 6. Restore placeholders
   working = working.replace(/\u0000PH(\d+)\u0000/g, (_m, idxStr: string) => {
@@ -209,7 +209,7 @@ export const MathMarkdown: React.FC<MathMarkdownProps> = ({
   }
 
   return (
-    <div className={`fn-markdown min-w-0 space-y-2 text-[12.5px] leading-relaxed text-slate-300 ${className}`}>
+    <div className={`fn-markdown min-w-0 space-y-2 text-[12.5px] leading-relaxed text-[var(--fn-text-secondary)] ${className}`}>
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'code':
@@ -224,7 +224,7 @@ export const MathMarkdown: React.FC<MathMarkdownProps> = ({
             return (
               <div
                 key={`math-${index}`}
-                className="fn-math-display my-2 overflow-x-auto rounded-lg border border-violet-500/25 bg-violet-950/20 px-2.5 py-2 text-slate-100"
+                className="fn-math-display my-2 overflow-x-auto rounded-md border border-[var(--fn-border)] bg-[var(--fn-math-bg)] px-2.5 py-2 text-[var(--fn-text)]"
                 dangerouslySetInnerHTML={{
                   __html: renderLatex(block.expr, true),
                 }}
@@ -233,10 +233,10 @@ export const MathMarkdown: React.FC<MathMarkdownProps> = ({
           case 'heading': {
             const cls =
               block.level === 1
-                ? 'text-[14px] font-semibold text-white pt-1'
+                ? 'text-[14px] font-semibold text-[var(--fn-text)] pt-1'
                 : block.level === 2
-                  ? 'text-[13px] font-semibold text-slate-100 pt-0.5'
-                  : 'text-[12px] font-semibold uppercase tracking-wide text-slate-300';
+                  ? 'text-[13px] font-semibold text-[var(--fn-text)] pt-0.5'
+                  : 'text-[11.5px] font-semibold uppercase tracking-wide text-[var(--fn-text-muted)]';
             const html = renderInlineSafe(block.text);
             if (block.level === 1) {
               return (
@@ -268,7 +268,7 @@ export const MathMarkdown: React.FC<MathMarkdownProps> = ({
             return (
               <ul
                 key={`ul-${index}`}
-                className="my-1 ml-4 list-disc space-y-1 text-slate-300 marker:text-sky-400/70"
+                className="my-1 ml-4 list-disc space-y-1 text-[var(--fn-text-secondary)] marker:text-[var(--fn-text-muted)]"
               >
                 {block.items.map((item, itemIdx) => (
                   <li

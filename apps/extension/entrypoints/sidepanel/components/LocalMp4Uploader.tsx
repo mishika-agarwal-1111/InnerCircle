@@ -423,17 +423,17 @@ export const LocalMp4Uploader = forwardRef<
 
   const stateBadge =
     dedupState === 'locked'
-      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+      ? 'border-[var(--fn-ok-border)] bg-[var(--fn-ok-bg)] text-[var(--fn-ok-text)]'
       : dedupState === 'settling'
-        ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+        ? 'border-[var(--fn-warn-border)] bg-[var(--fn-warn-bg)] text-[var(--fn-warn-text)]'
         : dedupState === 'watching'
-          ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-          : 'border-slate-700 bg-slate-800/80 text-slate-400';
+          ? 'border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] text-[var(--fn-text)]'
+          : 'border-[var(--fn-border)] bg-[var(--fn-surface-subtle)] text-[var(--fn-text-muted)]';
 
   return (
-    <section className="space-y-2 rounded-xl border border-slate-800 bg-[#111827] p-2.5">
+    <section className="space-y-2 rounded-lg border border-[var(--fn-border)] bg-[var(--fn-surface)] p-2.5">
       <div className="flex items-center justify-between gap-2">
-        <label className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-sky-500/35 bg-sky-500/15 px-2.5 py-1.5 text-[11.5px] font-medium text-sky-200 transition hover:bg-sky-500/25">
+        <label className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--fn-text)] transition hover:bg-[var(--fn-surface-subtle)]">
           <Upload className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{fileName ? 'Change Video' : 'Load Local MP4'}</span>
           <input
@@ -445,7 +445,7 @@ export const LocalMp4Uploader = forwardRef<
         </label>
 
         {fileName && (
-          <span className="truncate text-[10.5px] text-slate-400" title={fileName}>
+          <span className="truncate text-[10.5px] text-[var(--fn-text-muted)]" title={fileName}>
             {fileName}
           </span>
         )}
@@ -462,7 +462,7 @@ export const LocalMp4Uploader = forwardRef<
               setAutoCapture(false);
               setDedupState('idle');
             }}
-            className="max-h-48 w-full rounded-lg border border-slate-800 bg-black"
+            className="max-h-48 w-full rounded-md border border-[var(--fn-border)] bg-black"
           />
           <canvas ref={sampleCanvasRef} className="hidden" />
 
@@ -473,8 +473,8 @@ export const LocalMp4Uploader = forwardRef<
               onClick={() => setAutoCapture((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
                 autoCapture
-                  ? 'border-rose-500/40 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
-                  : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                  ? 'border-[var(--fn-danger-border)] bg-[var(--fn-danger-bg)] text-[var(--fn-danger-text)]'
+                  : 'border-[var(--fn-primary)] bg-[var(--fn-primary)] text-[var(--fn-primary-fg)] hover:bg-[var(--fn-primary-hover)]'
               }`}
             >
               {autoCapture ? (
@@ -494,14 +494,14 @@ export const LocalMp4Uploader = forwardRef<
               type="button"
               onClick={handleSnapNow}
               disabled={processingOcr}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--fn-border)] bg-[var(--fn-surface)] px-2 py-1 text-[11px] font-medium text-[var(--fn-text)] transition hover:bg-[var(--fn-surface-subtle)] disabled:opacity-50 cursor-pointer"
             >
               {processingOcr ? (
-                <Loader2 className="h-3 w-3 animate-spin text-sky-400" />
+                <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
-                <Camera className="h-3 w-3 text-sky-400" />
+                <Camera className="h-3 w-3" />
               )}
-              <span>Snap Frame</span>
+              <span>Snap</span>
             </button>
 
             <button
@@ -509,8 +509,8 @@ export const LocalMp4Uploader = forwardRef<
               onClick={handleRecordAudio}
               className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
                 recording
-                  ? 'border-rose-500/45 bg-rose-600/25 text-rose-200'
-                  : 'border-violet-500/35 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25'
+                  ? 'border-[var(--fn-danger-border)] bg-[var(--fn-danger-bg)] text-[var(--fn-danger-text)]'
+                  : 'border-[var(--fn-border)] bg-[var(--fn-surface)] text-[var(--fn-text-secondary)] hover:bg-[var(--fn-surface-subtle)] hover:text-[var(--fn-text)]'
               }`}
             >
               {recording ? (
@@ -521,7 +521,7 @@ export const LocalMp4Uploader = forwardRef<
               ) : (
                 <>
                   <Mic className="h-3 w-3" />
-                  <span>Record 15s Audio</span>
+                  <span>Record 15s</span>
                 </>
               )}
             </button>
@@ -530,28 +530,28 @@ export const LocalMp4Uploader = forwardRef<
           {/* Live diff meter */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[10px]">
-              <span className="text-slate-400">
-                Scene Diff: <span className="font-mono text-slate-200">{(diffScore * 100).toFixed(1)}%</span>
+              <span className="text-[var(--fn-text-muted)]">
+                Diff: <span className="font-mono text-[var(--fn-text)]">{(diffScore * 100).toFixed(1)}%</span>
               </span>
-              <span className={`rounded-full border px-1.5 py-0 font-medium capitalize ${stateBadge}`}>
+              <span className={`rounded border px-1.5 py-0 font-medium capitalize ${stateBadge}`}>
                 {dedupState}
               </span>
             </div>
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--fn-surface-subtle)]">
               <div
                 className={`h-full rounded-full transition-all duration-200 ${
                   dedupState === 'locked'
-                    ? 'bg-emerald-400'
+                    ? 'bg-emerald-500'
                     : dedupState === 'settling'
-                      ? 'bg-amber-400'
-                      : 'bg-sky-400'
+                      ? 'bg-amber-500'
+                      : 'bg-[var(--fn-primary)]'
                 }`}
                 style={{ width: `${diffPct}%` }}
               />
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-white/70"
+                className="absolute top-0 bottom-0 w-px bg-[var(--fn-text-muted)]"
                 style={{ left: `${thresholdPct}%` }}
-                title={`Threshold: ${(settings.diffThreshold * 100).toFixed(0)}%`}
+                title={`Threshold: ${(settings.diffThreshold * 100).toFixed(1)}%`}
               />
             </div>
           </div>
@@ -559,7 +559,7 @@ export const LocalMp4Uploader = forwardRef<
       )}
 
       {statusError && (
-        <p className="break-words rounded-md border border-rose-500/30 bg-rose-950/35 px-2 py-1 text-[10.5px] text-rose-200">
+        <p className="break-words rounded-md border border-[var(--fn-danger-border)] bg-[var(--fn-danger-bg)] px-2 py-1 text-[10.5px] text-[var(--fn-danger-text)]">
           {statusError}
         </p>
       )}

@@ -71,6 +71,8 @@ export interface StudySession {
   cards: StudyCard[];
 }
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
 export interface FrameNoteSettings {
   workerBaseUrl: string;
   captureIntervalMs: number;
@@ -81,10 +83,17 @@ export interface FrameNoteSettings {
   enableDarkModePreprocess: boolean;
   demoMode: boolean;
   audioLanguageHint: 'auto' | 'hi' | 'en';
+  theme: ThemePreference;
 }
 
+const envWorkerUrl =
+  typeof import.meta !== 'undefined' &&
+  typeof (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_WORKER_URL === 'string'
+    ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env!.VITE_WORKER_URL!.trim()
+    : '';
+
 export const DEFAULT_SETTINGS: FrameNoteSettings = {
-  workerBaseUrl: 'http://127.0.0.1:8787',
+  workerBaseUrl: envWorkerUrl || 'http://127.0.0.1:8787',
   captureIntervalMs: 900,
   diffThreshold: 0.03,
   settleDurationMs: 1600,
@@ -93,6 +102,7 @@ export const DEFAULT_SETTINGS: FrameNoteSettings = {
   enableDarkModePreprocess: true,
   demoMode: false,
   audioLanguageHint: 'auto',
+  theme: 'system',
 };
 
 export interface VisionRequest {
