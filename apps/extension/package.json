@@ -8,7 +8,7 @@
     "build": "wxt build",
     "copy:tesseract": "node scripts/copy-tesseract-assets.mjs",
     "postinstall": "node scripts/copy-tesseract-assets.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "wxt prepare && tsc --noEmit"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
