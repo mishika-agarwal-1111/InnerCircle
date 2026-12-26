@@ -1,0 +1,24 @@
+{
+  "name": "framenote",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "eval"
+  ],
+  "scripts": {
+    "dev:extension": "npm run dev --workspace=@framenote/extension",
+    "dev:worker": "npm run dev --workspace=@framenote/worker",
+    "copy:tesseract": "node apps/extension/scripts/copy-tesseract-assets.mjs",
+    "build:extension": "npm run copy:tesseract && npm run build --workspace=@framenote/extension",
+    "build:worker": "npm run build --workspace=@framenote/worker",
+    "build": "npm run build:extension && npm run build:worker",
+    "package:extension": "node apps/extension/scripts/package-release.mjs",
+    "release:extension": "npm run build:extension && npm run package:extension",
+    "typecheck": "npm run typecheck --workspace=@framenote/extension && npm run typecheck --workspace=@framenote/worker && npm run typecheck --workspace=@framenote/eval",
+    "test": "npm run test --workspace=@framenote/eval",
+    "eval": "npm run eval --workspace=@framenote/eval"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

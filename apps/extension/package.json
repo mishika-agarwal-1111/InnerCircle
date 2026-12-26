@@ -1,0 +1,35 @@
+{
+  "name": "@framenote/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "copy:tesseract": "node scripts/copy-tesseract-assets.mjs",
+    "postinstall": "node scripts/copy-tesseract-assets.mjs",
+    "typecheck": "wxt prepare && tsc --noEmit"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "idb": "^8.0.4",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.96.0",
+    "prismjs": "^1.30.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.1.0",
+    "@types/katex": "^0.16.7",
+    "@types/prismjs": "^1.26.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.0",
+    "wxt": "^0.21.5"
+  }
+}
